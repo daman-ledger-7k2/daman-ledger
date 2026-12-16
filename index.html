@@ -11,7 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
 body{font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;}
-.wrap{max-width:560px;margin:0 auto;padding:0 12px 120px;}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 150px;}
 header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:10px 0 12px;box-shadow:0 2px 8px rgba(0,0,0,.12);}
 header .wrap{padding-bottom:0;}
 .brand{font-size:19px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
@@ -64,14 +64,14 @@ input.datepick{position:absolute;left:4px;top:4px;width:48px;height:44px;opacity
 .repbtn{width:100%;text-align:right;border:0;border-bottom:1px solid var(--line);background:none;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);padding:15px 4px;}
 .repbtn:last-child{border-bottom:0;}
 .repbtn span{float:left;color:var(--muted);font-weight:400;font-size:14px;}
-#fab{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:31;background:var(--green);color:#fff;border:0;border-radius:30px;padding:14px 26px;font-size:17px;font-weight:700;font-family:inherit;box-shadow:0 6px 18px rgba(15,123,62,.35);}
+#fab{position:fixed;bottom:74px;right:16px;z-index:31;background:var(--green);color:#fff;border:0;border-radius:30px;padding:14px 26px;font-size:17px;font-weight:700;font-family:inherit;box-shadow:0 6px 18px rgba(15,123,62,.35);}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;box-shadow:0 -2px 10px rgba(16,24,40,.06);padding-bottom:env(safe-area-inset-bottom);}
 nav button{flex:1;border:0;background:none;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--muted);padding:10px 2px 11px;min-height:56px;}
 nav button.on{color:var(--green);box-shadow:inset 0 3px 0 var(--green);}
 #sheet{position:fixed;inset:0;z-index:50;background:rgba(17,24,39,.45);display:flex;align-items:flex-end;}
 #sheet .panel{background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px 22px;}
 #sheet .grab{width:44px;height:5px;border-radius:3px;background:#d1d5db;margin:0 auto 10px;}
-#toast{position:fixed;bottom:140px;left:50%;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:90%;text-align:center;}
+#toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:90%;text-align:center;}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 #toast.err{background:var(--red);}
 #toast .undo{display:inline-block;margin-right:10px;color:#fde68a;font-weight:700;text-decoration:underline;}
@@ -488,7 +488,7 @@ function renderReport(){
     dead.forEach(function(m){
       h+='<div class="strow off"><div class="d">'+shortDate(m.date)+'</div><div class="t"><b>'+esc(m.name)+'</b> · '+esc(m.type)+
          '<div style="font-size:12.5px">'+esc(detailOf(m))+'</div></div><div class="a">'+fmt(m.amount)+'</div>'+
-         '<button class="del" data-res="'+esc(m.id)+'" style="border:0;background:#e8f5ee;color:#0f7b3e;border-radius:9px;padding:6px 10px;font-weight:700">رجّع</button></div>';
+         '<button data-res="'+esc(m.id)+'" style="border:0;background:#0f7b3e;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;font-family:inherit">رجّع</button></div>';
     });
   }
   h+='</div>';
@@ -535,8 +535,14 @@ function renderNames(){
   Array.prototype.forEach.call(el.querySelectorAll('[data-ren]'),function(b){
     b.onclick=function(){ openRenameSheet(side,b.getAttribute('data-ren')); };
   });
+  var armed={};
   Array.prototype.forEach.call(el.querySelectorAll('[data-del]'),function(b){
-    b.onclick=function(){ doDelName(side,b.getAttribute('data-del')); };
+    b.onclick=function(){
+      var nm=b.getAttribute('data-del');
+      if(armed[nm]){ armed={}; doDelName(side,nm); return; }
+      armed[nm]=1; b.textContent='تأكيد؟'; b.style.background='#b42318'; b.style.color='#fff';
+      setTimeout(function(){ delete armed[nm]; if(document.body.contains(b)){ b.textContent='حذف'; b.style.background=''; b.style.color=''; } },4000);
+    };
   });
 }
 /* ================= sheets ================= */
