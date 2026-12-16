@@ -669,7 +669,18 @@ function doRestore(id){
   showToast('هترجع');
 }
 /* ================= invoices ================= */
-var LOGO_SRC='';   /* لو حطينا اللوجو هنا كـ data URI هيترسم، وإلا بنرسم الاسم */
+/* ===== اللوجو =====
+   عشان تغيّر اللوجو: بدّل ملف logo-daman.png اللي جنب الصفحة، وبس.
+   مفيش كود هيتغيّر. لو الملف مش موجود، الفاتورة بترسم الاسم كتابة. */
+var LOGO_FILE='logo-daman.png';
+var LOGO_IMG=null;
+function loadLogo(){
+  if(LOGO_IMG) return;
+  var im=new Image();
+  im.onload=function(){ LOGO_IMG=im; if(VIEW&&VIEW.name==='invview') renderInvView(); };
+  im.onerror=function(){ LOGO_IMG=null; };
+  im.src=LOGO_FILE;
+}
 var SLOGAN='مع ضمان إضاءتك في أمان';
 function renderInvoices(){
   var el=$('v-invoices'), list=(state.invoices||[]).slice();
@@ -783,16 +794,21 @@ function drawInvoice(inv){
   var ctx=cv.getContext('2d'), W=1080, H=1500;
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#0f7b3e'; ctx.fillRect(0,0,W,240);
-  if(LOGO_SRC && typeof LOGO_SRC==='string' && LOGO_SRC.length>20){
-    var img=new Image(); img.src=LOGO_SRC;
-    if(img.complete){ ctx.drawImage(img,60,40,240,160); }
-    else { img.onload=function(){ ctx.drawImage(img,60,40,240,160); }; }
+  ctx.fillStyle='#0f7b3e'; ctx.fillRect(0,0,W,260);
+  if(LOGO_IMG){
+    var maxW=272, maxH=196, iw=LOGO_IMG.naturalWidth||LOGO_IMG.width, ih=LOGO_IMG.naturalHeight||LOGO_IMG.height;
+    var sc=Math.min(maxW/iw, maxH/ih), dw=Math.round(iw*sc), dh=Math.round(ih*sc);
+    var bx=44, by=Math.round((260-dh)/2);
+    ctx.save();
+    if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(bx-10, by-10, dw+20, dh+20, 14); ctx.fillStyle='#071c3d'; ctx.fill(); }
+    ctx.drawImage(LOGO_IMG, bx, by, dw, dh);
+    ctx.restore();
+  } else {
+    arText(ctx,'ضمان',W-70,120,74,'#fff','right','700');
+    arText(ctx,'DAMAN',W-70,175,34,'rgba(255,255,255,.9)','right','600');
   }
-  arText(ctx,'ضمان',W-70,120,74,'#fff','right','700');
-  arText(ctx,'DAMAN',W-70,175,34,'rgba(255,255,255,.9)','right','600');
-  arText(ctx,'فاتورة',70,150,52,'#fff','left','700');
-  arText(ctx,inv.no,70,200,26,'rgba(255,255,255,.92)','left','600');
+  arText(ctx,'فاتورة',W-70,120,52,'#fff','right','700');
+  arText(ctx,inv.no,W-70,178,30,'rgba(255,255,255,.92)','right','600');
   arText(ctx,'العميل: '+(inv.name||''),W-70,320,38,'#111827','right','700');
   arText(ctx,'التاريخ: '+dmy(inv.date),W-70,375,32,'#6b7280','right','600');
   var y=450;
@@ -886,6 +902,7 @@ document.addEventListener('DOMContentLoaded',function(){
     };
   });
   ensureConfig(function(){});
+  loadLogo();
   var cached=jget(K_STATE,null), saved=ls(K_CODE);
   queue=jget(K_QUEUE,[]);
   if(saved&&cached){
