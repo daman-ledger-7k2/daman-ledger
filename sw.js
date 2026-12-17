@@ -1,5 +1,5 @@
-const CACHE = 'daman-v7';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo-daman.png'];
+const CACHE = 'daman-v16';
+const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo-daman.png', './items.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
