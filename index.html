@@ -123,6 +123,12 @@ body.invopen #fab{display:none;}
 .invbox{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(16,24,40,.07);margin-bottom:10px;}
 .invno{font-weight:700;font-size:16px;}
 #invCanvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;}
+.instcard{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(16,24,40,.05);}
+.instcard .itxt{flex:1;min-width:0;}
+.instcard .itxt b{display:block;font-size:16px;}
+.instcard .itxt span{display:block;font-size:12.5px;color:var(--muted);}
+.instcard .ibtn{background:var(--green);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-family:inherit;font-size:15px;font-weight:700;}
+.instcard .ix{background:transparent;border:0;color:var(--muted);font-size:22px;line-height:1;padding:2px 4px;font-family:inherit;}
 </style>
 </head>
 <body>
@@ -175,7 +181,7 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-17c';
+var BUILD='2026-12-17d';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
@@ -439,6 +445,45 @@ function render(){
   else if(VIEW.name==='invview') renderInvView();
   paintHeader();
 }
+
+/* ===== تثبيت التطبيق على الشاشة الرئيسية ===== */
+var K_INST='dm_inst_v1';
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault(); deferredPrompt=e;
+  if(typeof VIEW!=='undefined'&&VIEW&&VIEW.name==='home'&&!ls(K_INST)){ try{ renderHome(); }catch(err){} }
+});
+window.addEventListener('appinstalled',function(){
+  ls(K_INST,'1');
+  if(typeof VIEW!=='undefined'&&VIEW&&VIEW.name==='home'){ try{ renderHome(); }catch(err){} }
+});
+function installCardHtml(){
+  if(ls(K_INST)) return '';
+  return '<div class="instcard" id="instCard">'+
+    '<div class="itxt"><b>ثبّت ضمان على شاشتك</b><span>تفتح زي أي تطبيق من غير المتصفح</span></div>'+
+    '<button class="ibtn" id="instGo">'+(deferredPrompt?'ثبّت':'إزاي؟')+'</button>'+
+    '<button class="ix" id="instX" aria-label="إخفاء">×</button></div>';
+}
+function wireInstall(){
+  var g=$('instGo'), x=$('instX');
+  if(x) x.onclick=function(){ ls(K_INST,'1'); var c=$('instCard'); if(c&&c.parentNode) c.parentNode.removeChild(c); };
+  if(!g) return;
+  g.onclick=function(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){ deferredPrompt=null; }).catch(function(){});
+      return;
+    }
+    openSheet('<h2 style="margin-top:0">تثبيت ضمان على الشاشة</h2>'+
+      '<div class="card">'+
+      '<div class="row"><div><div class="nm">١. افتح اللينك في كروم نفسه</div><div class="sub">مش من جوه واتساب أو فيسبوك</div></div></div>'+
+      '<div class="row"><div><div class="nm">٢. دوس على النقط الثلاثة فوق يمين</div></div></div>'+
+      '<div class="row"><div><div class="nm">٣. اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»</div></div></div>'+
+      '</div>'+
+      '<button class="btn" id="instOk" style="margin-top:12px">تمام</button>');
+    var ok=$('instOk'); if(ok) ok.onclick=closeSheet;
+  };
+}
 /* ================= screens ================= */
 function yearBar(){
   var y=VIEW.year||curYear(), c=curYear();
@@ -460,7 +505,7 @@ function mvRowHtml(m, showName){
 function renderHome(){
   var el=$('v-home'), live=viewData().live.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); }).slice(0,5);
   var bal=balances(), nCust=Object.keys(bal.c).length, nSupp=Object.keys(bal.s).length;
-  var h='';
+  var h=installCardHtml();
   h+='<h2>على السريع</h2><div class="card">'+
      '<button class="repbtn" data-go="sales">المبيعات <span>كل عميل اشترى قد إيه</span></button>'+
      '<button class="repbtn" data-go="ret">المرتجعات <span>بالكمية والقيمة</span></button>'+
@@ -481,6 +526,7 @@ function renderHome(){
   Array.prototype.forEach.call(el.querySelectorAll('[data-mv]'),function(r){
     r.onclick=function(){ openMvSheet(r.getAttribute('data-mv')); };
   });
+  wireInstall();
 }
 function renderPeople(){
   var side=VIEW.side||'customer';
