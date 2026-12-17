@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#0f7b3e">
 <title>حسابات ضمان</title>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ضمان">
 <style>
 :root{--green:#0f7b3e;--green-d:#0b5c2e;--bg:#eef1f5;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e2e6ea;--red:#b42318;--amber:#b54708;--soft:#f3f4f6;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -171,7 +175,7 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-17a';
+var BUILD='2026-12-17c';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
