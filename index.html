@@ -181,7 +181,7 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-17d';
+var BUILD='2026-12-17e';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
@@ -1076,9 +1076,11 @@ function drawInvoice(inv){
     if(i%2===1){ ctx.fillStyle='#f9fafb'; ctx.fillRect(M,ry,W-2*M,rh); }
     if(l){
       var pricePi=Math.round((Number(l.price)||0)*100), bpc=Number(l.bpc)||0, q=Number(l.qty)||0;
-      var cartonPi=bpc>0?pricePi*bpc:pricePi; sub+=cartonPi*q;
+      var cartonPi=pricePi;
+      var unitPi=bpc>0?Math.round(cartonPi/bpc):cartonPi;
+      sub+=cartonPi*q;
       arText(ctx,String(l.item||''),b.it[1]-22,ry+41,28,'#111827','right','600');
-      arText(ctx,money2(pricePi/100),(b.pr[0]+b.pr[1])/2,ry+41,27,'#374151','center','600');
+      arText(ctx,money2(unitPi/100),(b.pr[0]+b.pr[1])/2,ry+41,27,'#374151','center','600');
       arText(ctx,String(q||''),(b.q[0]+b.q[1])/2,ry+41,27,'#374151','center','600');
       arText(ctx,money2(cartonPi/100),b.tt[0]+22,ry+41,27,'#111827','left','700');
     }
