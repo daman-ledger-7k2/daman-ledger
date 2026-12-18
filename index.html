@@ -96,6 +96,10 @@ nav button.on{color:var(--green);box-shadow:inset 0 3px 0 var(--green);}
 .line .lnum{display:flex;gap:6px;align-items:flex-end;margin-top:10px;}
 .line .lf,.line .ltot{display:flex;flex-direction:column;gap:3px;min-width:0;}
 .line .lf{flex:0 0 56px;}
+.line .lf.price{flex:0 0 auto;}
+.line .lf.price .pwrap{display:flex;align-items:center;gap:3px;}
+.line .lf.price .pwrap input{width:44px;}
+.line .lf.price .pdot{font-size:20px;font-weight:800;line-height:1;color:#5b6b62;}
 .line .lf.q{flex:0 0 46px;}
 .line .lf.b{flex:0 0 58px;}
 .line .lf.b input{font-size:16px;}
@@ -183,7 +187,7 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-18c';
+var BUILD='2026-12-18e';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
@@ -519,14 +523,6 @@ function renderHome(){
   h+='<div class="card" style="display:flex;gap:10px;margin-bottom:12px">'+
      '<div style="flex:1"><div class="sub">مبيعات الشهر</div><div class="amt" style="font-size:20px">'+fmt(mS)+'</div></div>'+
      '<div style="flex:1;border-right:1px solid var(--line);padding-right:10px"><div class="sub">مشتريات الشهر</div><div class="amt" style="font-size:20px">'+fmt(mB)+'</div></div>'+
-     '</div>';
-  h+='<h2>على السريع</h2><div class="card">'+
-     '<button class="repbtn" data-go="sales">المبيعات <span>كل عميل اشترى قد إيه</span></button>'+
-     '<button class="repbtn" data-go="ret">المرتجعات <span>بالكمية والقيمة</span></button>'+
-     '<button class="repbtn" data-go="pay">الدفعات <span>عملاء وموردين</span></button>'+
-     '<button class="repbtn" data-go="mov">كل الحركات <span>الأحدث الأول</span></button>'+
-     '<button class="repbtn" data-go="dead">الملغية <span>تقدر ترجّعها</span></button>'+
-     '<button class="repbtn" data-go="names">إدارة الأسماء <span>تعديل · دمج · حذف</span></button>'+
      '</div>';
   h+='<h2>آخر الحركات</h2><div class="card">';
   if(!live.length) h+='<div class="empty">مفيش حركات لسه.<br>دوس «+ حركة» وسجّل أول واحدة.</div>';
@@ -1010,8 +1006,11 @@ function renderInvNew(){
         : '<button class="li pick" data-pick="'+i+'">'+(l.item?esc(l.item):'<span class="ph">اختار الصنف</span>')+'</button>';
       d.innerHTML='<div class="lrow">'+itemCell+'<button class="lx" aria-label="شيل البند">×</button></div>'
         +'<div class="lnum">'
-        +'<div class="lf"><span class="cap">فئة جنيه</span><input class="lpj" inputmode="numeric" placeholder="0" value="'+esc(l.pj)+'"></div>'
-        +'<div class="lf"><span class="cap">قرش</span><input class="lpp" inputmode="numeric" placeholder="0" value="'+esc(l.pp)+'"></div>'
+        +'<div class="lf price"><span class="cap">السعر</span><div class="pwrap">'
+        +'<input class="lpj" inputmode="numeric" aria-label="جنيه" placeholder="0" value="'+esc(l.pj)+'">'
+        +'<span class="pdot">.</span>'
+        +'<input class="lpp" inputmode="numeric" aria-label="قرش" placeholder="0" value="'+esc(l.pp)+'">'
+        +'</div></div>'
         +'<div class="lf q"><span class="cap">عدد كراتين</span><input class="lq" inputmode="numeric" placeholder="0" value="'+esc(l.qty)+'"></div>'
         +'<div class="lf b"><span class="cap">لمبة/كرتونة</span><input class="lb" inputmode="numeric" placeholder="—" value="'+esc(l.bpc)+'"></div>'
         +'<div class="ltot"><span class="cap">الإجمالي</span><b data-lt="'+i+'">'+money2(carton*(Number(l.qty)||0))+'</b></div>'
