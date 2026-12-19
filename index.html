@@ -190,7 +190,7 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-18i';
+var BUILD='2026-12-18j';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
@@ -469,7 +469,14 @@ window.addEventListener('appinstalled',function(){
   ls(K_INST,'1');
   if(typeof VIEW!=='undefined'&&VIEW&&VIEW.name==='home'){ try{ renderHome(); }catch(err){} }
 });
+var INST_INTENT='intent://daman-ledger-7k2.github.io/daman-ledger/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fdaman-ledger-7k2.github.io%2Fdaman-ledger%2F;end';
+function isStandalone(){
+  try{ if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) return true; }catch(e){}
+  return !!(navigator.standalone===true);
+}
+function isAndroid(){ return /Android/i.test(navigator.userAgent||''); }
 function instHidden(){
+  if(isStandalone()) return true;
   var v=ls(K_INST); if(!v) return false;
   if(v==='1') return true;
   var t=Number(v)||0; if(!t) return false;
@@ -490,7 +497,7 @@ function installCardHtml(){
   if(instHidden()) return '';
   return '<div class="instcard" id="instCard">'+
     '<div class="itxt"><b>ثبّت ضمان على شاشتك</b><span>تفتح زي أي تطبيق من غير المتصفح</span></div>'+
-    '<button class="ibtn" id="instGo">'+(deferredPrompt?'ثبّت':'إزاي؟')+'</button>'+
+    '<button class="ibtn" id="instGo">'+((deferredPrompt||isAndroid())?'ثبّت':'إزاي؟')+'</button>'+
     '<button class="ix" id="instX" aria-label="إخفاء">×</button></div>';
 }
 function wireInstall(){
@@ -499,10 +506,16 @@ function wireInstall(){
   if(!g) return;
   g.onclick=function(){
     if(deferredPrompt){
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function(){ deferredPrompt=null; }).catch(function(){});
+      try{
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(c){
+          if(c&&c.outcome==='accepted'){ ls(K_INST,'1'); }
+          deferredPrompt=null;
+        }).catch(function(){ deferredPrompt=null; });
+      }catch(e){ deferredPrompt=null; }
       return;
     }
+    if(isAndroid()){ location.href=INST_INTENT; return; }
     openInstallHelp();
   };
 }
