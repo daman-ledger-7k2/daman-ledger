@@ -190,7 +190,7 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-18h';
+var BUILD='2026-12-18i';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
@@ -469,8 +469,25 @@ window.addEventListener('appinstalled',function(){
   ls(K_INST,'1');
   if(typeof VIEW!=='undefined'&&VIEW&&VIEW.name==='home'){ try{ renderHome(); }catch(err){} }
 });
+function instHidden(){
+  var v=ls(K_INST); if(!v) return false;
+  if(v==='1') return true;
+  var t=Number(v)||0; if(!t) return false;
+  return (Date.now()-t) < 48*3600*1000;
+}
+function openInstallHelp(){
+  openSheet('<h2 style="margin-top:0">تثبيت ضمان على الشاشة</h2>'+
+    '<div class="card">'+
+    '<div class="row"><div><div class="nm">١. اللينك لازم يكون مفتوح في كروم نفسه</div><div class="sub">لو فتحته من واتساب أو فيسبوك، دوس النقط التلاتة واختار «فتح في Chrome»</div></div></div>'+
+    '<div class="row"><div><div class="nm">٢. دوس على النقط الثلاثة فوق يمين في كروم</div></div></div>'+
+    '<div class="row"><div><div class="nm">٣. اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»</div></div></div>'+
+    '<div class="row"><div><div class="nm">٤. لو الخيارين مش موجودين خالص</div><div class="sub">يبقى كروم شايف إن التطبيق متثبت قبل كده — دور على أيقونة «ضمان» في الشاشة الرئيسية أو في قائمة التطبيقات</div></div></div>'+
+    '</div>'+
+    '<button class="btn" id="instOk" style="margin-top:12px">تمام</button>');
+  var ok=$('instOk'); if(ok) ok.onclick=closeSheet;
+}
 function installCardHtml(){
-  if(ls(K_INST)) return '';
+  if(instHidden()) return '';
   return '<div class="instcard" id="instCard">'+
     '<div class="itxt"><b>ثبّت ضمان على شاشتك</b><span>تفتح زي أي تطبيق من غير المتصفح</span></div>'+
     '<button class="ibtn" id="instGo">'+(deferredPrompt?'ثبّت':'إزاي؟')+'</button>'+
@@ -478,7 +495,7 @@ function installCardHtml(){
 }
 function wireInstall(){
   var g=$('instGo'), x=$('instX');
-  if(x) x.onclick=function(){ ls(K_INST,'1'); var c=$('instCard'); if(c&&c.parentNode) c.parentNode.removeChild(c); };
+  if(x) x.onclick=function(){ ls(K_INST,String(Date.now())); var c=$('instCard'); if(c&&c.parentNode) c.parentNode.removeChild(c); };
   if(!g) return;
   g.onclick=function(){
     if(deferredPrompt){
@@ -486,14 +503,7 @@ function wireInstall(){
       deferredPrompt.userChoice.then(function(){ deferredPrompt=null; }).catch(function(){});
       return;
     }
-    openSheet('<h2 style="margin-top:0">تثبيت ضمان على الشاشة</h2>'+
-      '<div class="card">'+
-      '<div class="row"><div><div class="nm">١. افتح اللينك في كروم نفسه</div><div class="sub">مش من جوه واتساب أو فيسبوك</div></div></div>'+
-      '<div class="row"><div><div class="nm">٢. دوس على النقط الثلاثة فوق يمين</div></div></div>'+
-      '<div class="row"><div><div class="nm">٣. اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»</div></div></div>'+
-      '</div>'+
-      '<button class="btn" id="instOk" style="margin-top:12px">تمام</button>');
-    var ok=$('instOk'); if(ok) ok.onclick=closeSheet;
+    openInstallHelp();
   };
 }
 /* ================= screens ================= */
@@ -628,6 +638,7 @@ function renderReports(){
   h+='<button class="repbtn" data-go="pay">الدفعات <span>عملاء وموردين</span></button>';
   h+='<button class="repbtn" data-go="mov">كل الحركات <span>الأحدث الأول</span></button>';
   h+='<button class="repbtn" data-go="dead">الملغية <span>تقدر ترجّعها</span></button>';
+  h+='<button class="repbtn" id="instRow">تثبيت التطبيق <span>أيقونة على الشاشة الرئيسية</span></button>';
   h+='</div>';
   h+='<h3 style="margin:16px 0 6px">كشف حساب</h3><div class="card">';
   var any=false;
@@ -646,6 +657,7 @@ function renderReports(){
   Array.prototype.forEach.call(el.querySelectorAll('[data-stmt]'),function(r){
     r.onclick=function(){ go('stmt',{who:r.getAttribute('data-stmt'),side:r.getAttribute('data-side'),year:curYear()}); };
   });
+  var ir=$('instRow'); if(ir) ir.onclick=function(){ openInstallHelp(); };
 }
 function renderReport(){
   var el=$('v-report'), k=VIEW.kind, h='<button class="back" id="bk">‹ رجوع</button>';
