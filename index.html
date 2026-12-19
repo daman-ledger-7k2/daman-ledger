@@ -190,13 +190,22 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-18j';
+var BUILD='2026-12-18k';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
 
 function $(id){ return document.getElementById(id); }
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
+/* الكود محفوظ في مكانين: localStorage وكوكي طويل — عشان مايتسألش تاني لو المتصفح مسح التخزين */
+function ckSet(name,val){
+  try{ var d=new Date(); d.setTime(d.getTime()+730*24*3600*1000);
+    document.cookie=name+'='+encodeURIComponent(val)+';expires='+d.toUTCString()+';path=/;SameSite=Lax;Secure'; }catch(e){}
+}
+function ckGet(name){
+  try{ var m=document.cookie.match(new RegExp('(?:^|; )'+name+'=([^;]*)')); return m?decodeURIComponent(m[1]):''; }catch(e){ return ''; }
+}
+function ckDel(name){ try{ document.cookie=name+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;SameSite=Lax;Secure'; }catch(e){} }
 function jget(k,d){ try{ var s=localStorage.getItem(k); return s?JSON.parse(s):d; }catch(e){ return d; } }
 function jset(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function fmt(n){ n=Number(n)||0; var neg=n<0; n=Math.abs(n); var s=(Math.round(n*100)/100).toFixed(2); if(s.slice(-3)==='.00') s=s.slice(0,-3); var p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); return (neg?'-':'')+p.join('.'); }
@@ -1325,6 +1334,7 @@ function lockOut(why){
   $('app').classList.add('hidden'); $('lock').classList.remove('hidden');
   $('lockErr').textContent = why==='locked'? 'محاولات كتير غلط. استنى شوية وجرب تاني.' : 'الكود مش صح. جرب تاني.';
   try{ localStorage.removeItem(K_CODE); }catch(e){}
+  ckDel('dmc');
   code='';
 }
 function tryUnlock(){
@@ -1335,7 +1345,7 @@ function tryUnlock(){
   apiGet(function(d,err){
     $('unlock').disabled=false; $('unlock').textContent='فتح';
     if(d&&d.ok){
-      ls(K_CODE,v);
+      ls(K_CODE,v); ckSet('dmc',v);
       $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
       applyState(d); queue=jget(K_QUEUE,[]); go('home');
     } else if(d&&d.ok===false){
@@ -1363,7 +1373,9 @@ document.addEventListener('DOMContentLoaded',function(){
   ensureConfig(function(){});
   loadItems();
   loadLogo();
-  var cached=jget(K_STATE,null), saved=ls(K_CODE);
+  var saved=ls(K_CODE)||ckGet('dmc');
+  if(saved && !ls(K_CODE)) ls(K_CODE,saved);
+  var cached=jget(K_STATE,null);
   queue=jget(K_QUEUE,[]);
   if(saved&&cached){
     code=saved; state=cached;
