@@ -102,8 +102,10 @@ nav button.on{color:var(--green);box-shadow:inset 0 3px 0 var(--green);}
 .line .lf.price .pwrap{display:flex;align-items:center;gap:3px;}
 .line .lf.price .pwrap input{width:44px;}
 .line .lf.price .pdot{font-size:20px;font-weight:800;line-height:1;color:#5b6b62;}
-.line .lf.price .pcell{display:flex;flex-direction:column;align-items:center;gap:2px;}
-.line .lf.price .pcap{font-size:10.5px;color:#6b7280;font-weight:700;}
+.line .lf.price .pcell{display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:3px 2px 0;min-width:52px;}
+.line .lf.price .pcell:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,123,62,.12);}
+.line .lf.price .pcell input{border:0 !important;background:transparent !important;box-shadow:none !important;min-height:34px;font-size:17px;}
+.line .lf.price .pcap{font-size:10px;color:#6b7280;font-weight:800;letter-spacing:.2px;line-height:1.1;}
 .line .lf.price .punit{font-style:normal;font-size:12px;font-weight:800;color:#0f7b3e;background:#eaf6ef;border-radius:6px;padding:1px 5px;}
 .line .lf.q input{background:#fff8ec;border-color:#efd7b0;}
 .line .lf.b input{background:#f1f6fb;border-color:#d3e0ef;}
@@ -205,7 +207,7 @@ body.invopen #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-18n';
+var BUILD='2026-12-18p';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
