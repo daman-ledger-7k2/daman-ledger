@@ -1477,6 +1477,29 @@ function doShare(inv,blob){
   }
   shareFallback(inv,blob,name,text);
 }
+function shareFallback(inv,blob,name,text){
+  var saved=saveBlob(blob,name);
+  var url=null; try{ url=URL.createObjectURL(blob); }catch(e){}
+  var iap=inAppBrowser();
+  var h='<h2 style="margin-top:0">ابعت الفاتورة على واتساب</h2>';
+  if(iap){
+    h+='<div class="card" style="border-color:#f0c36d;background:#fff8e8">'+
+      '<div class="nm">انت فاتح البرنامج جوه '+inAppName(iap)+'</div>'+
+      '<div class="sub">المشاركة المباشرة مش شغالة من المتصفح اللي جوه التطبيق. افتح البرنامج في كروم وابعت الفاتورة بضغطة واحدة.</div>'+
+      '<button class="btn" id="fbChrome" style="margin-top:10px">افتح البرنامج في كروم</button></div>';
+  }
+  if(url) h+='<div class="card" style="padding:10px"><img src="'+url+'" alt="فاتورة" style="width:100%;border-radius:12px;display:block"><div class="sub" style="margin-top:8px;text-align:center">دوس مطول على الصورة واختار «حفظ الصورة»</div></div>';
+  h+='<div class="card" style="margin-top:10px"><div class="nm">'+(saved?'الصورة اتحفظت في التنزيلات':'الصورة جاهزة تحت')+'</div>'+
+     '<div class="sub">افتح واتساب وابعت الصورة من التنزيلات أو من معرض الصور.</div></div>';
+  h+='<button class="btn" id="fbWa" style="margin-top:12px">افتح واتساب</button>';
+  h+='<button class="btn ghost" id="fbSave" style="margin-top:8px">حفظ الصورة تاني</button>';
+  h+='<button class="btn ghost" id="fbClose" style="margin-top:8px">تمام</button>';
+  openSheet(h);
+  var b1=$('fbChrome'); if(b1) b1.onclick=openInChrome;
+  var b2=$('fbWa'); if(b2) b2.onclick=function(){ openWhatsApp(text); };
+  var b3=$('fbSave'); if(b3) b3.onclick=function(){ saveBlob(blob,name); showToast('اتحفظت في التنزيلات'); };
+  var b4=$('fbClose'); if(b4) b4.onclick=closeSheet;
+}
 function downloadInvoice(inv){
   var blob=invoicePngBlob();
   if(blob){
