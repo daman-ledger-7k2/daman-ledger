@@ -7,6 +7,7 @@
 <title>حسابات ضمان</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ضمان">
@@ -218,7 +219,7 @@ body.nofab #fab{display:none;}
 <div id="toast"></div>
 <script>
 /* ================= core ================= */
-var BUILD='2026-12-20j';
+var BUILD='2026-12-25a';
 var API='', code='', state={customers:[],suppliers:[],movements:[],cancelled:[],invoices:[],aliases:{},items:[],opening:[],totalCustomers:0,totalSuppliers:0};
 var queue=[], busy=false, online=true, VIEW={name:'home',side:'',who:'',kind:'',year:0,inv:null,parent:''};
 var K_STATE='dm_state_v2', K_QUEUE='dm_queue_v2', K_CODE='dm_code_v1', K_API='dm_api_v1';
@@ -521,11 +522,42 @@ window.addEventListener('appinstalled',function(){
   if(typeof VIEW!=='undefined'&&VIEW&&VIEW.name==='home'){ try{ renderHome(); }catch(err){} }
 });
 var INST_INTENT='intent://daman-ledger-7k2.github.io/daman-ledger/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=https%3A%2F%2Fdaman-ledger-7k2.github.io%2Fdaman-ledger%2F;end';
+var APP_URL='https://daman-ledger-7k2.github.io/daman-ledger/';
 function isStandalone(){
   try{ if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) return true; }catch(e){}
+  try{ if(window.matchMedia&&window.matchMedia('(display-mode: fullscreen)').matches) return true; }catch(e){}
+  try{ if(window.matchMedia&&window.matchMedia('(display-mode: minimal-ui)').matches) return true; }catch(e){}
   return !!(navigator.standalone===true);
 }
 function isAndroid(){ return /Android/i.test(navigator.userAgent||''); }
+/* المتصفح اللي جوه واتساب/فيسبوك: التثبيت والمشاركة مش بيشتغلوا فيه */
+function inAppBrowser(){
+  var u=navigator.userAgent||'';
+  if(/WhatsApp/i.test(u)) return 'whatsapp';
+  if(/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|musical_ly|Pinterest|Twitter/i.test(u)) return 'social';
+  if(/; wv\)/i.test(u)) return 'webview';
+  return '';
+}
+function inAppName(k){ return k==='whatsapp'?'واتساب':(k==='social'?'فيسبوك أو انستجرام':'متصفح جوه تطبيق'); }
+function copyText(t){
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t); return true; } }catch(e){}
+  try{ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); return true; }catch(e){}
+  return false;
+}
+function openInChrome(){
+  try{ location.href=INST_INTENT; }catch(e){}
+  setTimeout(function(){
+    if(document.visibilityState!=='visible') return;
+    openSheet('<h2 style="margin-top:0">افتح البرنامج في كروم</h2>'+
+      '<div class="card"><div class="nm">لو كروم مافتحش لوحده</div>'+
+      '<div class="sub">انسخ اللينك ده والصقه في شريط العنوان في كروم</div>'+
+      '<div class="sub" style="direction:ltr;text-align:left;margin-top:8px;word-break:break-all;color:#111827">'+APP_URL+'</div></div>'+
+      '<button class="btn" id="cpLink" style="margin-top:12px">انسخ اللينك</button>'+
+      '<button class="btn ghost" id="cpClose" style="margin-top:8px">تمام</button>');
+    var c=$('cpLink'); if(c) c.onclick=function(){ copyText(APP_URL); showToast('اتنسخ — الصقه في كروم'); };
+    var x=$('cpClose'); if(x) x.onclick=closeSheet;
+  },1500);
+}
 function instHidden(){
   if(isStandalone()) return true;
   var v=ls(K_INST); if(!v) return false;
@@ -533,19 +565,53 @@ function instHidden(){
   var t=Number(v)||0; if(!t) return false;
   return (Date.now()-t) < 48*3600*1000;
 }
+function installStepsHtml(){
+  return '<div class="row"><div><div class="nm">١. افتح اللينك في كروم</div><div class="sub">لو اللينك مفتوح من واتساب أو فيسبوك: دوس النقط التلاتة فوق واختار «فتح في Chrome»</div></div></div>'+
+    '<div class="row"><div><div class="nm">٢. في كروم دوس النقط التلاتة فوق يمين</div></div></div>'+
+    '<div class="row"><div><div class="nm">٣. اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</div><div class="sub">لو مش لاقي الخيارين: اعمل تحديث للصفحة (اسحب لتحت) واستنى ثانية وجرب تاني</div></div></div>'+
+    '<div class="row"><div><div class="nm">٤. الأيقونة هتنزل على الشاشة باسم «ضمان»</div><div class="sub">وتفتح من غير نت زي أي تطبيق</div></div></div>';
+}
 function openInstallHelp(){
-  openSheet('<h2 style="margin-top:0">تثبيت ضمان على الشاشة</h2>'+
-    '<div class="card">'+
-    '<div class="row"><div><div class="nm">١. اللينك لازم يكون مفتوح في كروم نفسه</div><div class="sub">لو فتحته من واتساب أو فيسبوك، دوس النقط التلاتة واختار «فتح في Chrome»</div></div></div>'+
-    '<div class="row"><div><div class="nm">٢. دوس على النقط الثلاثة فوق يمين في كروم</div></div></div>'+
-    '<div class="row"><div><div class="nm">٣. اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»</div></div></div>'+
-    '<div class="row"><div><div class="nm">٤. لو الخيارين مش موجودين خالص</div><div class="sub">يبقى كروم شايف إن التطبيق متثبت قبل كده — دور على أيقونة «ضمان» في الشاشة الرئيسية أو في قائمة التطبيقات</div></div></div>'+
-    '</div>'+
-    '<button class="btn" id="instOk" style="margin-top:12px">تمام</button>');
+  var iap=inAppBrowser();
+  var h='<h2 style="margin-top:0">تثبيت ضمان على الشاشة</h2>';
+  if(iap){
+    h+='<div class="card" style="border-color:#f0c36d;background:#fff8e8">'+
+      '<div class="nm">اللينك مفتوح جوه '+inAppName(iap)+'</div>'+
+      '<div class="sub">التثبيت مايشتغلش من المتصفح اللي جوه واتساب أو فيسبوك. لازم تفتح اللينك في كروم.</div>'+
+      '<button class="btn" id="ihChrome" style="margin-top:10px">افتح في كروم</button>'+
+      '<button class="btn ghost" id="ihCopy" style="margin-top:8px">انسخ اللينك</button></div>';
+  }
+  h+='<div class="card">'+installStepsHtml()+'</div>';
+  h+='<button class="btn" id="instOk" style="margin-top:12px">تمام</button>';
+  openSheet(h);
+  var c=$('ihChrome'); if(c) c.onclick=openInChrome;
+  var cp=$('ihCopy'); if(cp) cp.onclick=function(){ copyText(APP_URL); showToast('اتنسخ — الصقه في كروم'); };
   var ok=$('instOk'); if(ok) ok.onclick=closeSheet;
+}
+function installNow(){
+  if(isStandalone()){ showToast('البرنامج متثبت خلاص على الشاشة'); return; }
+  if(inAppBrowser()){ openInstallHelp(); return; }
+  if(deferredPrompt){
+    try{
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(c){
+        if(c&&c.outcome==='accepted'){ ls(K_INST,'1'); }
+        deferredPrompt=null;
+      }).catch(function(){ deferredPrompt=null; });
+      return;
+    }catch(e){ deferredPrompt=null; }
+  }
+  openInstallHelp();
 }
 function installCardHtml(){
   if(instHidden()) return '';
+  var iap=inAppBrowser();
+  if(iap){
+    return '<div class="instcard" id="instCard" style="border-color:#f0c36d;background:#fff8e8">'+
+      '<div class="itxt"><b>ثبّت ضمان على شاشتك</b><span>انت فاتح البرنامج جوه '+inAppName(iap)+' — افتحه في كروم عشان تثبته</span></div>'+
+      '<button class="ibtn" id="instGo">افتح في كروم</button>'+
+      '<button class="ix" id="instX" aria-label="إخفاء">×</button></div>';
+  }
   return '<div class="instcard" id="instCard">'+
     '<div class="itxt"><b>ثبّت ضمان على شاشتك</b><span>تفتح زي أي تطبيق من غير المتصفح</span></div>'+
     '<button class="ibtn" id="instGo">'+((deferredPrompt||isAndroid())?'ثبّت':'إزاي؟')+'</button>'+
@@ -556,18 +622,8 @@ function wireInstall(){
   if(x) x.onclick=function(){ ls(K_INST,String(Date.now())); var c=$('instCard'); if(c&&c.parentNode) c.parentNode.removeChild(c); };
   if(!g) return;
   g.onclick=function(){
-    if(deferredPrompt){
-      try{
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(c){
-          if(c&&c.outcome==='accepted'){ ls(K_INST,'1'); }
-          deferredPrompt=null;
-        }).catch(function(){ deferredPrompt=null; });
-      }catch(e){ deferredPrompt=null; }
-      return;
-    }
-    if(isAndroid()){ location.href=INST_INTENT; return; }
-    openInstallHelp();
+    if(inAppBrowser()){ openInChrome(); return; }
+    installNow();
   };
 }
 /* ================= screens ================= */
@@ -1370,24 +1426,71 @@ function drawInvoice(inv){
   return cv;
 }
 function canvasBlob(cb){ var cv=$('invCanvas'); if(!cv){ cb(null); return; } cv.toBlob(function(b){ cb(b); },'image/png',0.95); }
+function invoiceShareText(inv){ return 'فاتورة ضمان'+(inv&&inv.no?(' '+inv.no):''); }
+function canShareFiles(file){
+  try{ return !!(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})); }catch(e){ return false; }
+}
+function saveBlob(blob,name){
+  try{
+    var url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=name; a.rel='noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} a.remove(); },4000);
+    return true;
+  }catch(e){ return false; }
+}
+function openWhatsApp(text){
+  var u='https://wa.me/?text='+encodeURIComponent(text||'');
+  try{ var w=window.open(u,'_blank'); if(w) return; }catch(e){}
+  try{ location.href=u; }catch(e){}
+}
 function shareInvoice(inv){
   canvasBlob(function(blob){
-    if(!blob){ showToast('مش قادر أعمل الصورة',true); return; }
-    var file=new File([blob],'فاتورة-'+inv.no+'.png',{type:'image/png'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file], title:'فاتورة '+inv.no, text:'فاتورة ضمان '+inv.no}).catch(function(){});
-    } else {
-      showToast('متصفحك مابيدعمش المشاركة — استخدم «حفظ الصورة»');
+    if(!blob){ showToast('مش قادر أعمل الصورة — جرب تاني',true); return; }
+    var name='فاتورة-'+(inv&&inv.no?inv.no:'')+'.png';
+    var text=invoiceShareText(inv);
+    var file=null;
+    try{ file=new File([blob],name,{type:'image/png'}); }catch(e){ file=null; }
+    if(canShareFiles(file)){
+      try{
+        navigator.share({files:[file],title:'فاتورة '+(inv&&inv.no?inv.no:''),text:text}).catch(function(err){
+          if(err&&(err.name==='AbortError'||err.name==='NotAllowedError')) return;
+          shareFallback(inv,blob,name,text);
+        });
+        return;
+      }catch(e){}
     }
+    shareFallback(inv,blob,name,text);
   });
+}
+function shareFallback(inv,blob,name,text){
+  var saved=saveBlob(blob,name);
+  var url=null; try{ url=URL.createObjectURL(blob); }catch(e){}
+  var iap=inAppBrowser();
+  var h='<h2 style="margin-top:0">ابعت الفاتورة على واتساب</h2>';
+  if(iap){
+    h+='<div class="card" style="border-color:#f0c36d;background:#fff8e8">'+
+      '<div class="nm">انت فاتح البرنامج جوه '+inAppName(iap)+'</div>'+
+      '<div class="sub">المشاركة المباشرة مش شغالة من المتصفح اللي جوه التطبيق. افتح البرنامج في كروم وابعت الفاتورة بضغطة واحدة.</div>'+
+      '<button class="btn" id="fbChrome" style="margin-top:10px">افتح البرنامج في كروم</button></div>';
+  }
+  if(url) h+='<div class="card" style="padding:10px"><img src="'+url+'" alt="فاتورة" style="width:100%;border-radius:12px;display:block"><div class="sub" style="margin-top:8px;text-align:center">دوس مطول على الصورة واختار «حفظ الصورة»</div></div>';
+  h+='<div class="card" style="margin-top:10px"><div class="nm">'+(saved?'الصورة اتحفظت في التنزيلات':'الصورة جاهزة تحت')+'</div>'+
+     '<div class="sub">افتح واتساب وابعت الصورة من التنزيلات أو من معرض الصور.</div></div>';
+  h+='<button class="btn" id="fbWa" style="margin-top:12px">افتح واتساب</button>';
+  h+='<button class="btn ghost" id="fbSave" style="margin-top:8px">حفظ الصورة تاني</button>';
+  h+='<button class="btn ghost" id="fbClose" style="margin-top:8px">تمام</button>';
+  openSheet(h);
+  var b1=$('fbChrome'); if(b1) b1.onclick=openInChrome;
+  var b2=$('fbWa'); if(b2) b2.onclick=function(){ openWhatsApp(text); };
+  var b3=$('fbSave'); if(b3) b3.onclick=function(){ saveBlob(blob,name); showToast('اتحفظت في التنزيلات'); };
+  var b4=$('fbClose'); if(b4) b4.onclick=closeSheet;
 }
 function downloadInvoice(inv){
   canvasBlob(function(blob){
     if(!blob){ showToast('مش قادر أعمل الصورة',true); return; }
-    var url=URL.createObjectURL(blob), a=document.createElement('a');
-    a.href=url; a.download='فاتورة-'+inv.no+'.png'; document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },2000);
-    showToast('اتحفظت في التنزيلات');
+    if(saveBlob(blob,'فاتورة-'+(inv&&inv.no?inv.no:'')+'.png')) showToast('اتحفظت في التنزيلات');
+    else showToast('مش قادر أحفظ الصورة — دوس مطول على الصورة في الشاشة',true);
   });
 }
 
@@ -1687,8 +1790,10 @@ function renderSettings(){
   h+='<div class="row"><div><div class="nm">الأصناف</div><div class="sub">'+itemsList().length+' صنف</div></div></div>';
   h+='<div class="row"><div><div class="nm">الفواتير</div><div class="sub">'+(state.invoices||[]).length+' مستند</div></div></div>';
   h+='</div>';
-  h+='<button class="btn ghost" id="setBackup" style="margin-top:12px">نسخة احتياطية من البيانات</button>';
+  h+='<button class="btn ghost" id="setInst" style="margin-top:12px">تثبيت البرنامج على الشاشة الرئيسية</button>';
+  h+='<button class="btn ghost" id="setBackup" style="margin-top:8px">نسخة احتياطية من البيانات</button>';
   el.innerHTML=h;
+  $('setInst').onclick=function(){ installNow(); };
   $('setBackup').onclick=function(){
     var blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
